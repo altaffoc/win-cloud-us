@@ -6,7 +6,7 @@ on:
 jobs:
   build:
     runs-on: windows-latest
-    timeout-minutes: 120
+    timeout-minutes: 360 # Durasi maksimal 6 jam (360 menit)
 
     steps:
       - name: Install & Connect Tailscale
@@ -19,8 +19,17 @@ jobs:
           net user runneradmin P@ssword123!
           Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -name "fDenyTSConnections" -value 0
           Enable-NetFirewallRule -DisplayGroup "Remote Desktop"
+          Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp' -name "UserAuthentication" -value 1
 
-      - name: Keep Alive
+      - name: Keep Alive (6 Jam Anti-Idle)
         run: |
-          Write-Host "Server Windows US Siap Digunakan!"
-          Start-Sleep -Seconds 7200
+          Write-Host "Server Windows US siap digunakan! Kredensial: runneradmin / P@ssword123!"
+          for ($i = 1; $i -le 355; $i++) {
+            Write-Host "Server aktif - menit ke-$i dari 355"
+            Start-Sleep -Seconds 60
+          }
+
+      - name: Disconnect Tailscale
+        if: always()
+        run: |
+          & "C:\Program Files\Tailscale\tailscale.exe" logout
