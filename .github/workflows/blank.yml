@@ -1,0 +1,28 @@
+name: Windows Cloud US
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 120 # Aktif 2 jam (maksimal 360)
+
+    steps:
+      - name: Download & Install Tailscale
+        run: |
+          Invoke-WebRequest -Uri "https://tailscale.com" -OutFile "tailscale.msi"
+          Start-Process msiexec.exe -Wait -ArgumentList '/I tailscale.msi /quiet'
+          & "C:\Program Files\Tailscale\tailscale.exe" up --authkey=${{ secrets.TS_AUTHKEY }} --hostname=win-cloud-us --unattended
+
+      - name: Enable RDP & Create User
+        run: |
+          net user runneradmin P@ssword123! /add
+          net localgroup administrators runneradmin /add
+          Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -name "fDenyTSConnections" -value 0
+          Enable-NetFirewallRule -DisplayGroup "Remote Desktop"
+
+      - name: Keep Alive
+        run: |
+          Write-Host "Server Windows US Siap Digunakan!"
+          Start-Sleep -Seconds 7200
