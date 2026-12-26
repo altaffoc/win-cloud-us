@@ -6,13 +6,12 @@ on:
 jobs:
   build:
     runs-on: windows-latest
-    timeout-minutes: 120 # Aktif 2 jam (maksimal 360)
+    timeout-minutes: 120
 
     steps:
-      - name: Download & Install Tailscale
+      - name: Install & Connect Tailscale
         run: |
-          Invoke-WebRequest -Uri "https://tailscale.com" -OutFile "tailscale.msi"
-          Start-Process msiexec.exe -Wait -ArgumentList '/I tailscale.msi /quiet'
+          winget install --id Tailscale.Tailscale -e --accept-package-agreements --accept-source-agreements
           & "C:\Program Files\Tailscale\tailscale.exe" up --authkey=${{ secrets.TS_AUTHKEY }} --hostname=win-cloud-us --unattended
 
       - name: Enable RDP & Create User
