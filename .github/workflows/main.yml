@@ -14,10 +14,9 @@ jobs:
           winget install --id Tailscale.Tailscale -e --accept-package-agreements --accept-source-agreements
           & "C:\Program Files\Tailscale\tailscale.exe" up --authkey=${{ secrets.TS_AUTHKEY }} --hostname=win-cloud-us --unattended
 
-      - name: Enable RDP & Create User
+      - name: Enable RDP & Set Password
         run: |
-          net user runneradmin P@ssword123! /add
-          net localgroup administrators runneradmin /add
+          net user runneradmin P@ssword123!
           Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -name "fDenyTSConnections" -value 0
           Enable-NetFirewallRule -DisplayGroup "Remote Desktop"
 
